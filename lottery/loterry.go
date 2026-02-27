@@ -24,7 +24,7 @@ var Lottery LotteryStore
 
 func (s *LotteryStore) SearchAndClaim(pattern string, limit int) [][]byte {
 
-	tickets := s.Search(pattern)
+	tickets := s.Search(pattern, limit)
 
 	results := make([][]byte, 0, limit)
 
@@ -47,7 +47,7 @@ func (s *LotteryStore) SearchAndClaim(pattern string, limit int) [][]byte {
 	return results
 }
 
-func (s *LotteryStore) Search(pattern string) [][]byte {
+func (s *LotteryStore) Search(pattern string, limit int) [][]byte {
 	var resultIDs []uint32
 	first := true
 
@@ -57,6 +57,7 @@ func (s *LotteryStore) Search(pattern string) [][]byte {
 			continue
 		}
 
+		// byte(48 - 57) - byte(48) = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
 		d := pattern[i] - '0'
 		posting := s.Index.Pos[i][d]
 
@@ -75,8 +76,12 @@ func (s *LotteryStore) Search(pattern string) [][]byte {
 
 	// wildcard ทั้งหมด
 	if first {
-		resultIDs = make([]uint32, len(s.Dataset))
-		for i := range s.Dataset {
+		count := len(s.Dataset)
+		if count > limit {
+			count = limit
+		}
+		resultIDs = make([]uint32, count)
+		for i := 0; i < count; i++ {
 			resultIDs[i] = uint32(i)
 		}
 	}
@@ -118,7 +123,7 @@ func intersect(a, b []uint32) []uint32 {
 }
 
 func InitDataset() {
-	res, err := loadLottery("lottery_dataset.txt")
+	res, err := loadLottery("data/lottery_dataset.txt")
 	if err != nil {
 		panic(err)
 	}

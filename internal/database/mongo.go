@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 	"strings"
 	"time"
 
@@ -13,7 +14,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-var MONGO_URI string = "mongodb://root:password@localhost:27017"
+// var MONGO_URI string = "mongodb://root:password@localhost:27017"
 
 type mongoDB struct {
 	client *mongo.Client
@@ -24,7 +25,9 @@ func NewDB() *mongoDB {
 }
 
 func (db *mongoDB) Init(ctx context.Context) error {
-	client, err := connect(ctx, MONGO_URI)
+	uri := os.Getenv("MONGO_URI")
+
+	client, err := connect(ctx, uri)
 	if err != nil {
 		return fmt.Errorf("mongo connect: %w", err)
 	}

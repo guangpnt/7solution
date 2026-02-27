@@ -6,7 +6,6 @@ import (
 	db "7solution/internal/database"
 	"7solution/lottery"
 	"context"
-	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -24,19 +23,18 @@ func main() {
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
 
-	fmt.Println("===== Initializing config =====")
 	util.SetJWTSecret("SECRET")
-	log.Println("JWT secret set successfully")
+	log.Println("Initializing config successfully")
 
-	fmt.Println("===== Initializing database... =====")
 	database := db.NewDB()
 	if err := database.Init(ctx); err != nil {
 		log.Fatalf("failed to initialize database: %v", err)
 	}
 	defer database.Close(ctx)
+	log.Println("Initializing database successfully")
 
-	fmt.Println("===== Initializing lottery... =====")
 	lottery.InitDataset()
+	log.Println("Initializing lottery successfully")
 
 	handler := route.Setup()
 	server := &http.Server{
@@ -49,7 +47,6 @@ func main() {
 		defer wg.Done()
 		defer log.Println("HTTP server stopped")
 
-		fmt.Println("===== Initializing rest api... =====")
 		log.Printf("Server listening on %s\n", server.Addr)
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("server error: %v", err)
